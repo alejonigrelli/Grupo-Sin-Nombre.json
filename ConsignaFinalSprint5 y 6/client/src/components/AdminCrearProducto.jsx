@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { API_URL } from '../config';
 
 function AdminCrearProducto({ onProductoCreado }) {
   const navigate = useNavigate();
+  const { token } = useAuth();
 
   const [form, setForm] = useState({
     nombre: '',
@@ -61,7 +63,8 @@ function AdminCrearProducto({ onProductoCreado }) {
       const res = await fetch(`${API_URL}/api/productos`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify(nuevoProducto)
       });

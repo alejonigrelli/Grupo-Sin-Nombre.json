@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 import { API_URL } from '../config';
 
-function ProductDetail({ onAgregarCarrito, onProductoEliminado }) {
+function ProductDetail({ onProductoEliminado }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { token } = useAuth();
+  const { agregar, quitarProducto } = useCart();
 
   const [producto, setProducto] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -46,7 +50,12 @@ function ProductDetail({ onAgregarCarrito, onProductoEliminado }) {
     setErrorEliminar(null);
 
     try {
-      const res = await fetch(`${API_URL}/api/productos/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/api/productos/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
 
       if (!res.ok) {
         const errorData = await res.json();
@@ -56,6 +65,7 @@ function ProductDetail({ onAgregarCarrito, onProductoEliminado }) {
       if (onProductoEliminado) {
         onProductoEliminado(id);
       }
+      quitarProducto(id);
 
       navigate('/productos');
     } catch (err) {
@@ -138,7 +148,7 @@ function ProductDetail({ onAgregarCarrito, onProductoEliminado }) {
             <button
               type="button"
               className="detalle__boton"
-              onClick={() => onAgregarCarrito(producto)}
+              onClick={() => agregar(producto)}
             >
               Añadir al Carrito
             </button>

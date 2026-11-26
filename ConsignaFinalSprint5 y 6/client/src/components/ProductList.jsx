@@ -1,7 +1,7 @@
 import React from 'react';
 import ProductCard from './ProductCard';
 
-function ProductList({ productos, cargando, error, onAgregarCarrito }) {
+function ProductList({ productos, cargando, error }) {
   if (cargando) {
     return (
       <section className="seccion">
@@ -34,7 +34,6 @@ function ProductList({ productos, cargando, error, onAgregarCarrito }) {
               <ProductCard
                 key={producto._id || producto.id}
                 producto={producto}
-                onAgregarCarrito={onAgregarCarrito}
               />
             ))}
           </div>

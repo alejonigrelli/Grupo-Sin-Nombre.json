@@ -1,7 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
 
-function ProductCard({ producto, onAgregarCarrito }) {
+function ProductCard({ producto }) {
+  const { agregar } = useCart();
   const id = producto._id || producto.id;
   const imagen = producto.imagenUrl || producto.imagen;
 
@@ -26,7 +28,7 @@ function ProductCard({ producto, onAgregarCarrito }) {
           <button
             type="button"
             className="producto-card__link producto-card__link--carrito"
-            onClick={() => onAgregarCarrito(producto)}
+            onClick={() => agregar(producto)}
           >
             Añadir al Carrito
           </button>

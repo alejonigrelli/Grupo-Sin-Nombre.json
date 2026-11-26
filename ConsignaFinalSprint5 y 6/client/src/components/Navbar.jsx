@@ -1,7 +1,12 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 
-function Navbar({ cantidadCarrito }) {
+function Navbar() {
+  const { usuario, logout } = useAuth();
+  const { cantidadTotal } = useCart();
+
   return (
     <header className="header">
       <div className="container">
@@ -19,12 +24,37 @@ function Navbar({ cantidadCarrito }) {
           <NavLink to="/contacto" className={({ isActive }) => (isActive ? 'active' : '')}>
             Contacto
           </NavLink>
-          <NavLink to="/admin/crear-producto" className={({ isActive }) => (isActive ? 'active' : '')}>
-            + Crear Producto
-          </NavLink>
+          {usuario?.rol === 'admin' && (
+            <NavLink to="/admin/crear-producto" className={({ isActive }) => (isActive ? 'active' : '')}>
+              + Crear Producto
+            </NavLink>
+          )}
+          {usuario ? (
+            <>
+              <span>Hola, {usuario.nombre}</span>
+              <button
+                type="button"
+                onClick={logout}
+                style={{
+                  background: 'none',
+                  border: 0,
+                  color: 'inherit',
+                  cursor: 'pointer',
+                  font: 'inherit',
+                  padding: 0
+                }}
+              >
+                Cerrar sesión
+              </button>
+            </>
+          ) : (
+            <NavLink to="/login" className={({ isActive }) => (isActive ? 'active' : '')}>
+              Ingresar
+            </NavLink>
+          )}
           <Link to="/carrito" className="header__carrito" aria-label="Carrito de compras">
             &#128722;
-            <span className="header__carrito-contador">{cantidadCarrito}</span>
+            <span className="header__carrito-contador">{cantidadTotal}</span>
           </Link>
         </nav>
       </div>

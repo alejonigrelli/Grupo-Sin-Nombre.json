@@ -5,9 +5,12 @@ import Footer from './components/Footer';
 import ProductList from './components/ProductList';
 import ProductCard from './components/ProductCard';
 import ProductDetail from './components/ProductDetail';
+import Carrito from './components/Carrito';
 import ContactForm from './components/ContactForm';
 import AdminCrearProducto from './components/AdminCrearProducto';
 import AdminEditarProducto from './components/AdminEditarProducto';
+import ProtectedRoute from './components/ProtectedRoute';
+import Login from './components/Login';
 import { API_URL } from './config';
 import './App.css';
 
@@ -15,16 +18,6 @@ function App() {
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
-
-  // Carrito de compras con persistencia en localStorage
-  const [carrito, setCarrito] = useState(() => {
-    const carritoGuardado = localStorage.getItem('carrito');
-    return carritoGuardado ? JSON.parse(carritoGuardado) : [];
-  });
-
-  useEffect(() => {
-    localStorage.setItem('carrito', JSON.stringify(carrito));
-  }, [carrito]);
 
   // Fetch a GET /api/productos
   useEffect(() => {
@@ -43,25 +36,6 @@ function App() {
       });
   }, []);
 
-  const agregarAlCarrito = (producto) => {
-    const id = producto._id || producto.id;
-    setCarrito(prev => {
-      const existe = prev.find(item => (item._id || item.id) === id);
-      if (existe) {
-        return prev.map(item =>
-          (item._id || item.id) === id
-            ? { ...item, cantidad: item.cantidad + 1 }
-            : item
-        );
-      }
-      return [...prev, { ...producto, cantidad: 1 }];
-    });
-  };
-
-  const vaciarCarrito = () => {
-    setCarrito([]);
-  };
-
   const handleProductoCreado = (nuevoProducto) => {
     setProductos(prev => [nuevoProducto, ...prev]);
   };
@@ -73,19 +47,17 @@ function App() {
     );
   };
 
-  // Quita el producto eliminado del catálogo y también del carrito si estaba agregado
+  // Quita el producto eliminado del catálogo
   const handleProductoEliminado = (id) => {
     setProductos(prev => prev.filter(p => p._id !== id));
-    setCarrito(prev => prev.filter(item => (item._id || item.id) !== id));
   };
 
-  const cantidadCarrito = carrito.reduce((total, item) => total + item.cantidad, 0);
   const productosDestacados = productos.filter(p => p.destacado === true || p.stock > 0).slice(0, 4);
 
   return (
     <Router>
       <div className="App">
-        <Navbar cantidadCarrito={cantidadCarrito} />
+        <Navbar />
 
         <main>
           <Routes>
@@ -114,7 +86,6 @@ function App() {
                               <ProductCard
                                 key={producto._id || producto.id}
                                 producto={producto}
-                                onAgregarCarrito={agregarAlCarrito}
                               />
                             ))}
                           </div>
@@ -134,7 +105,6 @@ function App() {
                   productos={productos}
                   cargando={cargando}
                   error={error}
-                  onAgregarCarrito={agregarAlCarrito}
                 />
               }
             />
@@ -144,7 +114,6 @@ function App() {
               path="/productos/:id"
               element={
                 <ProductDetail
-                  onAgregarCarrito={agregarAlCarrito}
                   onProductoEliminado={handleProductoEliminado}
                 />
               }
@@ -153,62 +122,33 @@ function App() {
             {/* Ruta /contacto — Formulario */}
             <Route path="/contacto" element={<ContactForm />} />
 
+            {/* Ruta /login — Inicio de sesión */}
+            <Route path="/login" element={<Login />} />
+
             {/* Ruta /admin/crear-producto — Alta de producto */}
             <Route
               path="/admin/crear-producto"
-              element={<AdminCrearProducto onProductoCreado={handleProductoCreado} />}
+              element={
+                <ProtectedRoute>
+                  <AdminCrearProducto onProductoCreado={handleProductoCreado} />
+                </ProtectedRoute>
+              }
             />
 
             {/* Ruta /admin/editar-producto/:id — Edición de producto */}
             <Route
               path="/admin/editar-producto/:id"
-              element={<AdminEditarProducto onProductoActualizado={handleProductoActualizado} />}
+              element={
+                <ProtectedRoute>
+                  <AdminEditarProducto onProductoActualizado={handleProductoActualizado} />
+                </ProtectedRoute>
+              }
             />
 
             {/* Ruta /carrito — Carrito de compras */}
             <Route
               path="/carrito"
-              element={
-                <section className="seccion">
-                  <div className="container">
-                    <h1 className="seccion__titulo">Tu Carrito</h1>
-                    {carrito.length === 0 ? (
-                      <p style={{ textAlign: 'center' }}>El carrito está vacío.</p>
-                    ) : (
-                      <>
-                        <div className="carrito-lista">
-                          {carrito.map(item => (
-                            <div key={item._id || item.id} className="carrito-item">
-                              <span className="carrito-item__nombre">{item.nombre}</span>
-                              <span className="carrito-item__cantidad">x{item.cantidad}</span>
-                              <span className="carrito-item__precio">
-                                ${(item.precio * item.cantidad).toLocaleString('es-AR')}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                        <p className="carrito-total">
-                          Total: ${carrito.reduce((t, i) => t + i.precio * i.cantidad, 0).toLocaleString('es-AR')}
-                        </p>
-                        <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
-                          <button
-                            type="button"
-                            className="detalle__boton detalle__boton--volver"
-                            onClick={vaciarCarrito}
-                          >
-                            Vaciar Carrito
-                          </button>
-                        </div>
-                      </>
-                    )}
-                    <div style={{ textAlign: 'center' }}>
-                      <Link to="/productos" className="detalle__boton">
-                        Seguir comprando
-                      </Link>
-                    </div>
-                  </div>
-                </section>
-              }
+              element={<Carrito />}
             />
           </Routes>
         </main>

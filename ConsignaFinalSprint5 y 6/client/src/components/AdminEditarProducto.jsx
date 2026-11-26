@@ -10,11 +10,13 @@
  */
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { API_URL } from '../config';
 
 function AdminEditarProducto({ onProductoActualizado }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { token } = useAuth();
 
   const [form, setForm] = useState({
     nombre: '',
@@ -104,7 +106,8 @@ function AdminEditarProducto({ onProductoActualizado }) {
       const res = await fetch(`${API_URL}/api/productos/${id}`, {
         method: 'PUT',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify(cambios)
       });
