@@ -7,6 +7,16 @@
 - Sebastian Farnochi
 - Alejo Nigrelli
 
+## Aplicación desplegada
+- **Frontend:** [Mueblería Hermanos Jota](https://grupo-sin-nombrejson-client.vercel.app/)
+- **Backend / API:** [Render](https://grupo-sin-nombre-json.onrender.com/)
+- **Productos:** [GET /api/productos](https://grupo-sin-nombre-json.onrender.com/api/productos)
+
+## Tecnologías
+- **Frontend:** React, Create React App, React Router y Context API.
+- **Backend:** Node.js, Express y MongoDB Atlas con Mongoose.
+- **Autenticación:** JWT y bcrypt.
+
 ## Arquitectura
 ```text
 /
@@ -14,62 +24,76 @@
 │   ├── data/
 │   │   └── productos.js     # Datos iniciales para sembrar la base de datos
 │   ├── models/
-│   │   └── Product.js       # Modelo y esquema de datos con Mongoose
+│   │   ├── Product.js       # Modelo de productos
+│   │   └── Usuario.js       # Modelo de usuarios
+│   ├── middleware/
+│   │   └── auth.js          # Verificación de token y rol admin
 │   ├── routes/
-│   │   └── productos.js     # Rutas CRUD completas (GET, POST, PUT, DELETE)
+│   │   ├── productos.js     # Rutas CRUD de productos
+│   │   └── usuarios.js      # Registro, login y perfil
 │   ├── public/
 │   │   └── img/             # Imágenes de productos servidas estáticamente
 │   ├── .env.example         # Plantilla de variables de entorno
-│   ├── seed.js              # Script para poblar la base de datos en MongoDB Atlas
+│   ├── seed.js              # Script para cargar datos iniciales
 │   └── index.js             # Servidor principal, conexión a MongoDB y middlewares
 │
 └── client/           # Aplicación React (create-react-app)
     ├── public/
-    │   └── _redirects       # Redirección de rutas de React para Netlify
+    │   └── index.html
     ├── .env.example         # Plantilla con REACT_APP_API_URL
     ├── vercel.json          # Redirección de rutas de React para Vercel
     └── src/
+        ├── context/
+        │   ├── AuthContext.jsx
+        │   └── CartContext.jsx
         ├── components/
-        │   ├── Navbar.jsx              # Navegación con Link y NavLink
-        │   ├── Footer.jsx              # Pie de página con enlaces de navegación
-        │   ├── ProductCard.jsx         # Tarjeta de producto con enlace a detalle
-        │   ├── ProductList.jsx         # Catálogo completo de productos
-        │   ├── ProductDetail.jsx       # Detalle dinámico con useParams, botones Editar y Eliminar
-        │   ├── ContactForm.jsx         # Formulario de contacto con validaciones
-        │   ├── AdminCrearProducto.jsx  # Formulario controlado de alta con useNavigate
-        │   └── AdminEditarProducto.jsx # Formulario controlado de edición (PUT) con useParams
+        │   ├── Login.jsx
+        │   ├── ProtectedRoute.jsx
+        │   ├── Carrito.jsx
+        │   ├── Navbar.jsx
+        │   ├── ProductList.jsx
+        │   ├── ProductCard.jsx
+        │   ├── ProductDetail.jsx
+        │   ├── AdminCrearProducto.jsx
+        │   └── AdminEditarProducto.jsx
         ├── config.js         # URL base de la API (REACT_APP_API_URL)
-        ├── App.js            # Ruteo con React Router DOM, estado global y carrito
-        └── App.css           # Estilos de la aplicación
+        ├── App.js            # Rutas de la aplicación
+        └── index.js          # AuthProvider > CartProvider > App
 ```
 
 ## Instalación y ejecución
 
-### Variables de entorno (.env)
-Crear un archivo `.env` dentro de la carpeta `backend/` con estas variables:
+Clonar el repositorio y entrar a la carpeta del proyecto:
+```bash
+git clone https://github.com/alejonigrelli/Grupo-Sin-Nombre.json.git
+cd "Grupo-Sin-Nombre.json/ConsignaFinalSprint5 y 6"
+```
+
+### Variables de entorno
+Copiar `backend/.env.example` como `backend/.env` y completar localmente:
 
 | Variable | Obligatoria | Descripción |
 |---|---|---|
 | `MONGODB_URI` | Sí | Cadena de conexión de MongoDB Atlas (Atlas → Connect → Drivers) |
-| `PORT` | No | Puerto del servidor. Por defecto `5000` (en Render se asigna automáticamente) |
+| `JWT_SECRET` | Sí | Secreto utilizado para firmar los tokens de autenticación |
+| `PORT` | No | Puerto del servidor. Render lo asigna automáticamente |
 
-En el frontend la variable es opcional en local. Si hace falta cambiarla, crear `client/.env.local` tomando como base `client/.env.example`:
+Para el frontend, copiar `client/.env.example` como `client/.env.local`:
 
 | Variable | Obligatoria | Descripción |
 |---|---|---|
-| `REACT_APP_API_URL` | Solo en producción | URL del backend, sin barra final. Por defecto `http://localhost:5000` |
+| `REACT_APP_API_URL` | En producción | URL base del backend, sin barra final |
 
-> Los archivos `.env` y `.env.local` no se suben al repositorio (están en `.gitignore`).
+No compartan ni suban los archivos `.env` o `.env.local`. No incluyan sus valores en este README.
 
-### Backend (puerto 5000)
+### Backend
 ```bash
 cd backend
 npm install
-npm run seed   # Opcional: para poblar la base de datos con los productos iniciales
-npm start
+npm run dev
 ```
 
-### Frontend (puerto 3000)
+### Frontend
 Abrir una terminal separada:
 ```bash
 cd client
@@ -79,18 +103,20 @@ npm start
 
 Luego abrir el navegador en **http://localhost:3000**
 
-> ⚠️ El backend debe estar corriendo **antes** de iniciar el frontend para que las peticiones a la API funcionen correctamente.
+Antes de iniciar la aplicación, crear los archivos de entorno a partir de sus plantillas y completar las variables requeridas. El backend debe estar corriendo para que funcionen las peticiones del frontend.
 
 ## Despliegue
 
 ### Backend en Render (Web Service)
+- **URL:** [https://grupo-sin-nombre-json.onrender.com](https://grupo-sin-nombre-json.onrender.com)
 - **Root Directory:** `ConsignaFinalSprint5 y 6/backend`
 - **Build Command:** `npm install`
 - **Start Command:** `npm start`
-- **Environment:** agregar `MONGODB_URI` (Render define `PORT` solo)
+- **Environment:** agregar `MONGODB_URI` y `JWT_SECRET`. Render define `PORT` automáticamente.
 - En MongoDB Atlas → *Network Access*, permitir `0.0.0.0/0`, porque Render no tiene IP fija en el plan gratuito.
 
 ### Frontend en Vercel o Netlify
+- **URL:** [https://grupo-sin-nombrejson-client.vercel.app](https://grupo-sin-nombrejson-client.vercel.app/)
 - **Root / Base Directory:** `ConsignaFinalSprint5 y 6/client`
 - **Build Command:** `npm run build`
 - **Output / Publish Directory:** `build`
@@ -109,3 +135,5 @@ Luego abrir el navegador en **http://localhost:3000**
 - **Formularios controlados**: Validación en tiempo real en el formulario de contacto, en el alta y en la edición de productos.
 - **CRUD completo desde el frontend**: En `/admin/editar-producto/:id` el formulario se precarga con `GET` y guarda con `PUT`, y luego redirige al detalle. Desde el detalle se puede eliminar un producto (con confirmación y `DELETE`), que redirige al catálogo. En ambos casos el estado global se actualiza sin recargar la página, y el producto eliminado también se quita del carrito.
 - **URL de la API configurable**: `src/config.js` lee `REACT_APP_API_URL`, así el mismo código funciona en local y apuntando al backend desplegado en Render.
+
+> El backend está en el plan gratis de Render: la primera carga puede tardar un minuto.
